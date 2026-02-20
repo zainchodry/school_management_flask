@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Teachers - EduManage{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h1 class="page-title" style="margin: 0;">Teachers</h1>
+    {% if current_user.role == 'ADMIN' %}
+    <a href="{{ url_for('core.teacher_create') }}" class="btn btn-primary">
+        <i class="ph ph-plus"></i> Add Teacher
+    </a>
+    {% endif %}
+</div>
+
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Profile</th>
+                <th>Qualification</th>
+                <th>Experience</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for teacher in teachers %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div class="avatar" style="width: 32px; height: 32px; font-size: 14px; background: var(--secondary);">
+                                {{ teacher.user.username[0] | upper }}
+                            </div>
+                            <div>
+                                <div style="font-weight: 600;">{{ teacher.user.username }}</div>
+                                <div style="font-size: 12px; color: var(--text-muted);">{{ teacher.user.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ teacher.qualification }}</td>
+                    <td>{{ teacher.experience }} Years</td>
+                    <td>
+                        {% if teacher.user.is_active %}
+                            <span style="color: var(--success); font-weight: 500; font-size: 13px;"><i class="ph ph-check-circle"></i> Active</span>
+                        {% else %}
+                            <span style="color: var(--danger); font-weight: 500; font-size: 13px;"><i class="ph ph-x-circle"></i> Inactive</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 48px 0; color: var(--text-muted);">
+                        <i class="ph ph-person-simple-teach" style="font-size: 48px; display: block; margin-bottom: 12px; color: #e5e7eb;"></i>
+                        No teachers found.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

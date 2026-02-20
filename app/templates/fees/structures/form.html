@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Fee Structure Form - EduManage{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+    <a href="{{ url_for('fees.fee_structure_list') }}" class="btn btn-secondary" style="padding: 8px;">
+        <i class="ph ph-arrow-left" style="font-size: 18px;"></i>
+    </a>
+    <h1 class="page-title" style="margin: 0;">Create Fee Structure</h1>
+</div>
+
+<div class="card" style="max-width: 600px;">
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        
+        <div class="form-group">
+            {{ form.name.label(class="form-label") }}
+            {{ form.name(class="form-control", placeholder="e.g. 10th Grade Tuition - Yearly") }}
+            {% if form.name.errors %}
+                {% for error in form.name.errors %}
+                    <div class="error-text">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            {{ form.amount.label(class="form-label") }}
+            <div style="position: relative;">
+                <span style="position: absolute; left: 14px; top: 10px; color: var(--text-muted); font-weight: 500;">$</span>
+                {{ form.amount(class="form-control", style="padding-left: 32px;", placeholder="0.00") }}
+            </div>
+            {% if form.amount.errors %}
+                {% for error in form.amount.errors %}
+                    <div class="error-text">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            {{ form.description.label(class="form-label") }}
+            {{ form.description(class="form-control", placeholder="Additional details...", rows="4") }}
+            {% if form.description.errors %}
+                {% for error in form.description.errors %}
+                    <div class="error-text">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <div style="margin-top: 32px; display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary">Save Structure</button>
+            <a href="{{ url_for('fees.fee_structure_list') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

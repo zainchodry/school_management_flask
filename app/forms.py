@@ -14,7 +14,7 @@ class RegisterForm(FlaskForm):
     username = StringField("Username", validators=[DataRequired(), Length(min=3)])
     email = StringField("Email", validators=[DataRequired(), Email()])
     password = PasswordField("Password", validators=[DataRequired(), Length(min=6)])
-    confirm_password = PasswordField("Confirm-PAssword", validators=[DataRequired(), EqualTo('Password', message='Password Must Be Same')])
+    confirm_password = PasswordField("Confirm Password", validators=[DataRequired(), EqualTo('password', message='Passwords must match')])
     role = SelectField(
         "Role",
         choices=[
@@ -37,6 +37,9 @@ class ChangePasswordForm(FlaskForm):
     new_password = PasswordField(
         "New Password", validators=[DataRequired(), Length(min=6)]
     )
+    confirm_password = PasswordField(
+        "Confirm Password", validators=[DataRequired(), EqualTo('new_password', message='Passwords must match')]
+    )
     submit = SubmitField("Change Password")
 
 
@@ -44,6 +47,9 @@ class ResetPasswordForm(FlaskForm):
     email = StringField("Email", validators=[DataRequired(), Email()])
     new_password = PasswordField(
         "New Password", validators=[DataRequired(), Length(min=6)]
+    )
+    confirm_password = PasswordField(
+        "Confirm Password", validators=[DataRequired(), EqualTo('new_password', message='Passwords must match')]
     )
     submit = SubmitField("Reset Password")
 

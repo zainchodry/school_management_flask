@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
-from extensions import db
-from utils.decorators import role_required
+from app.extensions import db
+from app.utils.decorators import role_required
 from app.models import (
     Profile,
     SchoolClass,
@@ -21,6 +21,12 @@ from app.forms import (
 )
 
 core_bp = Blueprint("core", __name__)
+
+@core_bp.route("/")
+def index():
+    if current_user.is_authenticated:
+        return redirect(url_for("core.dashboard"))
+    return redirect(url_for("auth.login"))
 
 @core_bp.route("/dashboard")
 @login_required

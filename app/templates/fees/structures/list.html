@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Fee Structures - EduManage{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h1 class="page-title" style="margin: 0;">Fee Structures</h1>
+    {% if current_user.role == 'ADMIN' %}
+    <a href="{{ url_for('fees.fee_structure_create') }}" class="btn btn-primary">
+        <i class="ph ph-plus"></i> Add Structure
+    </a>
+    {% endif %}
+</div>
+
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Amount</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for f in data %}
+                <tr>
+                    <td>#{{ f.id }}</td>
+                    <td style="font-weight: 500;">{{ f.name }}</td>
+                    <td style="color: var(--success); font-weight: 600;">${{ "%.2f"|format(f.amount) }}</td>
+                    <td style="color: var(--text-muted); font-size: 13px;">{{ f.description }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 48px 0; color: var(--text-muted);">
+                        <i class="ph ph-receipt" style="font-size: 48px; display: block; margin-bottom: 12px; color: #e5e7eb;"></i>
+                        No fee structures defined.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

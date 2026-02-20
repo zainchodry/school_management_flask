@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}School Management System{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="ph ph-graduation-cap"></i>
+                <h2>EduManage</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('core.dashboard') }}" class="nav-item {% if request.endpoint == 'core.dashboard' %}active{% endif %}">
+                    <i class="ph ph-squares-four"></i> Dashboard
+                </a>
+                
+                <a href="{{ url_for('core.update_profile') }}" class="nav-item {% if request.endpoint == 'core.update_profile' %}active{% endif %}">
+                    <i class="ph ph-user"></i> My Profile
+                </a>
+
+                {% if current_user.role == 'ADMIN' %}
+                    <div class="nav-section">Academics</div>
+                    <a href="{{ url_for('core.class_list') }}" class="nav-item {% if 'class_' in request.endpoint %}active{% endif %}">
+                        <i class="ph ph-chalkboard-teacher"></i> Classes
+                    </a>
+                    <a href="{{ url_for('core.section_list') }}" class="nav-item {% if 'section_' in request.endpoint %}active{% endif %}">
+                        <i class="ph ph-books"></i> Sections
+                    </a>
+                    <a href="{{ url_for('core.subject_list') }}" class="nav-item {% if 'subject_' in request.endpoint %}active{% endif %}">
+                        <i class="ph ph-book-open"></i> Subjects
+                    </a>
+                    
+                    <div class="nav-section">People</div>
+                    <a href="{{ url_for('core.student_list') }}" class="nav-item {% if 'student_' in request.endpoint and 'fee' not in request.endpoint %}active{% endif %}">
+                        <i class="ph ph-users"></i> Students
+                    </a>
+                    <a href="{{ url_for('core.teacher_list') }}" class="nav-item {% if 'teacher_' in request.endpoint %}active{% endif %}">
+                        <i class="ph ph-person-simple-teach"></i> Teachers
+                    </a>
+
+                    <div class="nav-section">Finance</div>
+                    <a href="{{ url_for('fees.fee_structure_list') }}" class="nav-item {% if 'fee_structure' in request.endpoint %}active{% endif %}">
+                        <i class="ph ph-receipt"></i> Fee Structures
+                    </a>
+                    <a href="{{ url_for('fees.student_fee_list') }}" class="nav-item {% if request.endpoint == 'fees.student_fee_list' %}active{% endif %}">
+                        <i class="ph ph-wallet"></i> Student Fees
+                    </a>
+                {% endif %}
+
+                {% if current_user.role == 'TEACHER' %}
+                    <div class="nav-section">Academics</div>
+                    <a href="{{ url_for('core.subject_list') }}" class="nav-item {% if 'subject_' in request.endpoint %}active{% endif %}">
+                        <i class="ph ph-book-open"></i> Subjects
+                    </a>
+                    <a href="{{ url_for('core.student_list') }}" class="nav-item {% if 'student_' in request.endpoint %}active{% endif %}">
+                        <i class="ph ph-users"></i> Students
+                    </a>
+                {% endif %}
+
+                {% if current_user.role == 'STUDENT' %}
+                    <div class="nav-section">Finance</div>
+                    <a href="{{ url_for('fees.student_fee_list') }}" class="nav-item {% if request.endpoint == 'fees.student_fee_list' %}active{% endif %}">
+                        <i class="ph ph-wallet"></i> My Fees & Payments
+                    </a>
+                {% endif %}
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="{{ url_for('auth.change_password') }}" class="nav-item">
+                    <i class="ph ph-key"></i> Password
+                </a>
+                <a href="{{ url_for('auth.logout') }}" class="nav-item logout">
+                    <i class="ph ph-sign-out"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Topbar (Optional, can house user details) -->
+            <header class="topbar">
+                <div class="user-info">
+                    <div class="avatar">
+                        {{ current_user.username[0] | upper }}
+                    </div>
+                    <div>
+                        <p class="name">{{ current_user.username }}</p>
+                        <p class="role">{{ current_user.role | capitalize }}</p>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-messages">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">
+                                    <span>{{ message }}</span>
+                                    <button class="close-btn" onclick="this.parentElement.style.display='none';">&times;</button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Content Block -->
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    {% else %}
+        <!-- For Unauthenticated users (Login/Register) -->
+        <div class="auth-wrapper">
+            <!-- Flash Messages for Auth -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages auth-flash">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                <span>{{ message }}</span>
+                                <button class="close-btn" onclick="this.parentElement.style.display='none';">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block auth_content %}{% endblock %}
+        </div>
+    {% endif %}
+
+    <script>
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(() => {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                alert.style.opacity = '0';
+                setTimeout(() => alert.style.display = 'none', 300);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

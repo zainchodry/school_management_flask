@@ -1,8 +1,8 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_user, logout_user, login_required, current_user
 from app.utils.tokens import *
-
-from extensions import db
+from werkzeug.security import generate_password_hash, check_password_hash
+from app.extensions import db
 from app.models import User, Profile
 from app.forms import (
     RegisterForm,
@@ -26,12 +26,15 @@ def register():
             flash("Email already exists", "danger")
             return redirect(url_for("auth.register"))
 
+        hashed_password = generate_password_hash(form.password.data)
+
         user = User(
             username=form.username.data,
             email=form.email.data,
             role=form.role.data,
+            password_hash=hashed_password,
         )
-        user.set_password(form.password.data)
+        
 
         db.session.add(user)
         db.session.flush()
@@ -57,7 +60,7 @@ def login():
     if form.validate_on_submit():
         user = User.query.filter_by(email=form.email.data).first()
 
-        if user and user.check_password(form.password.data):
+        if user and check_password_hash(user.password_hash, form.password.data):
             login_user(user)
 
             return redirect(url_for("core.dashboard"))

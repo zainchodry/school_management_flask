@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Student Form - EduManage{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+    <a href="{{ url_for('core.student_list') }}" class="btn btn-secondary" style="padding: 8px;">
+        <i class="ph ph-arrow-left" style="font-size: 18px;"></i>
+    </a>
+    <h1 class="page-title" style="margin: 0;">Enroll Student</h1>
+</div>
+
+<div class="card" style="max-width: 600px;">
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        
+        <div class="form-group">
+            {{ form.user_id.label(class="form-label") }}
+            {{ form.user_id(class="form-control") }}
+            {% if form.user_id.errors %}
+                {% for error in form.user_id.errors %}
+                    <div class="error-text">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            {{ form.roll_no.label(class="form-label") }}
+            {{ form.roll_no(class="form-control", placeholder="e.g. S-2023-001") }}
+            {% if form.roll_no.errors %}
+                {% for error in form.roll_no.errors %}
+                    <div class="error-text">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="form-group">
+                {{ form.class_id.label(class="form-label") }}
+                {{ form.class_id(class="form-control") }}
+                {% if form.class_id.errors %}
+                    {% for error in form.class_id.errors %}
+                        <div class="error-text">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.section_id.label(class="form-label") }}
+                {{ form.section_id(class="form-control") }}
+                {% if form.section_id.errors %}
+                    {% for error in form.section_id.errors %}
+                        <div class="error-text">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+
+        <div style="margin-top: 32px; display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary">Save Student</button>
+            <a href="{{ url_for('core.student_list') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

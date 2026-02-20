@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Subjects - EduManage{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h1 class="page-title" style="margin: 0;">Subjects</h1>
+    {% if current_user.role == 'ADMIN' %}
+    <a href="{{ url_for('core.subject_create') }}" class="btn btn-primary">
+        <i class="ph ph-plus"></i> Add Subject
+    </a>
+    {% endif %}
+</div>
+
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Subject Name</th>
+                <th>Code</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in subjects %}
+                <tr>
+                    <td>#{{ s.id }}</td>
+                    <td style="font-weight: 500;">{{ s.name }}</td>
+                    <td><span style="background: var(--bg-body); padding: 4px 8px; border-radius: 4px; font-family: monospace; font-size: 13px;">{{ s.code }}</span></td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="3" style="text-align: center; padding: 48px 0; color: var(--text-muted);">
+                        <i class="ph ph-book-open" style="font-size: 48px; display: block; margin-bottom: 12px; color: #e5e7eb;"></i>
+                        No subjects found.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

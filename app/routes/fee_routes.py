@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, flash
-from flask_login import login_required
-from extensions import db
-from utils.decorators import role_required
+from flask_login import login_required, current_user
+from app.extensions import db
+from app.utils.decorators import role_required
 from app.models import FeeStructure, StudentFee, Payment, User
 from app.forms import FeeStructureForm, StudentFeeForm, PaymentForm
 
@@ -33,6 +33,15 @@ def fee_structure_create():
         return redirect(url_for("fees.fee_structure_list"))
 
     return render_template("fees/structures/form.html", form=form)
+
+@fee_bp.route("/student-fees")
+@login_required
+def student_fee_list():
+    if current_user.role == "ADMIN":
+        data = StudentFee.query.all()
+    else:
+        data = StudentFee.query.filter_by(student_id=current_user.id).all()
+    return render_template("fees/student_fees/list.html", data=data)
 
 @fee_bp.route("/student-fees/create", methods=["GET", "POST"])
 @login_required

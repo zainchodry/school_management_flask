@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Student Fees - EduManage{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h1 class="page-title" style="margin: 0;">Student Fees</h1>
+    {% if current_user.role == 'ADMIN' %}
+    <a href="{{ url_for('fees.student_fee_create') }}" class="btn btn-primary">
+        <i class="ph ph-plus"></i> Assign Fee
+    </a>
+    {% endif %}
+</div>
+
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                {% if current_user.role == 'ADMIN' %}
+                <th>Student</th>
+                {% endif %}
+                <th>Fee Structure</th>
+                <th>Total Assigned</th>
+                <th>Paid Amount</th>
+                <th>Balance</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in data %}
+                <tr>
+                    {% if current_user.role == 'ADMIN' %}
+                    <td style="font-weight: 500;">{{ row.student.username }}</td>
+                    {% endif %}
+                    <td>{{ row.fee_structure.name }}</td>
+                    <td>${{ "%.2f"|format(row.total_amount) }}</td>
+                    <td style="color: var(--success);">${{ "%.2f"|format(row.paid_amount) }}</td>
+                    <td style="color: var(--danger); font-weight: 600;">${{ "%.2f"|format(row.balance) }}</td>
+                    <td>
+                        {% if row.balance <= 0 %}
+                            <span style="background: #ecfdf5; color: var(--success); padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">Paid</span>
+                        {% else %}
+                            <span style="background: #fdf2f8; color: var(--danger); padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if row.balance > 0 %}
+                            <a href="{{ url_for('fees.make_payment', id=row.id) }}" class="btn btn-primary" style="padding: 4px 12px; font-size: 12px;">{% if current_user.role == 'ADMIN' %}Record Payment{% else %}Pay Now{% endif %}</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="{% if current_user.role == 'ADMIN' %}7{% else %}6{% endif %}" style="text-align: center; padding: 48px 0; color: var(--text-muted);">
+                        <i class="ph ph-wallet" style="font-size: 48px; display: block; margin-bottom: 12px; color: #e5e7eb;"></i>
+                        No fee records found.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

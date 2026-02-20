@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - EduManage{% endblock %}
+
+{% block content %}
+<h1 class="page-title">My Profile</h1>
+
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px;">
+    <!-- Profile Card Summary -->
+    <div class="card" style="text-align: center;">
+        <div class="avatar" style="width: 100px; height: 100px; font-size: 40px; margin: 0 auto 16px;">
+            {{ current_user.username[0] | upper }}
+        </div>
+        <h2 style="font-size: 20px; color: var(--text-main); margin-bottom: 4px;">{{ current_user.username }}</h2>
+        <p style="color: var(--primary); font-weight: 500; font-size: 14px; margin-bottom: 16px;">{{ current_user.role }}</p>
+        <div style="background: #f9fafb; padding: 12px; border-radius: 8px; text-align: left;">
+            <div style="margin-bottom: 8px;">
+                <span style="color: var(--text-muted); font-size: 12px; display: block;">Email Address</span>
+                <span style="font-size: 14px; font-weight: 500;">{{ current_user.email }}</span>
+            </div>
+            <div>
+                <span style="color: var(--text-muted); font-size: 12px; display: block;">Status</span>
+                <span style="font-size: 14px; font-weight: 500;">
+                    {% if current_user.is_active %}
+                        <span style="color: var(--success);"><i class="ph ph-check-circle"></i> Active</span>
+                    {% else %}
+                        <span style="color: var(--danger);"><i class="ph ph-x-circle"></i> Inactive</span>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+        <div style="margin-top: 24px;">
+             <a href="{{ url_for('auth.change_password') }}" class="btn btn-secondary" style="width: 100%;">Change Password</a>
+        </div>
+    </div>
+
+    <!-- Edit Profile Form -->
+    <div class="card">
+        <h3 style="margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 12px;">Edit Personal Details</h3>
+        
+        <form method="POST" enctype="multipart/form-data">
+            {{ form.hidden_tag() }}
+            
+            <div class="form-group">
+                {{ form.phone.label(class="form-label") }}
+                {{ form.phone(class="form-control", placeholder="Phone Number") }}
+                {% if form.phone.errors %}
+                    {% for error in form.phone.errors %}
+                        <div class="error-text">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.address.label(class="form-label") }}
+                {{ form.address(class="form-control", placeholder="Full Address") }}
+                {% if form.address.errors %}
+                    {% for error in form.address.errors %}
+                        <div class="error-text">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.image.label(class="form-label") }}
+                {{ form.image(class="form-control") }}
+                {% if form.image.errors %}
+                    {% for error in form.image.errors %}
+                        <div class="error-text">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div style="margin-top: 32px; display: flex; justify-content: flex-end;">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Make Payment - EduManage{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+    <a href="{{ url_for('fees.student_fee_list') }}" class="btn btn-secondary" style="padding: 8px;">
+        <i class="ph ph-arrow-left" style="font-size: 18px;"></i>
+    </a>
+    <h1 class="page-title" style="margin: 0;">Record Payment</h1>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px; max-width: 900px;">
+    <div class="card" style="background: var(--bg-body); border-color: var(--bg-body);">
+        <h3 style="margin-bottom: 16px;">Fee Details</h3>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 24px;">Review payment context</p>
+        
+        <div style="margin-bottom: 16px;">
+            <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Structure</div>
+            <div style="font-weight: 500;">{{ student_fee.fee_structure.name }}</div>
+        </div>
+        <div style="margin-bottom: 16px;">
+            <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Total Assigned</div>
+            <div style="font-weight: 500;">${{ "%.2f"|format(student_fee.total_amount) }}</div>
+        </div>
+        <div style="margin-bottom: 16px;">
+            <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Paid Amount</div>
+            <div style="font-weight: 500; color: var(--success);">${{ "%.2f"|format(student_fee.paid_amount) }}</div>
+        </div>
+        <div style="padding-top: 16px; border-top: 1px dashed var(--border);">
+            <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Remaining Balance</div>
+            <div style="font-weight: 700; color: var(--danger); font-size: 24px;">${{ "%.2f"|format(student_fee.balance) }}</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <div class="form-group">
+                {{ form.amount.label(class="form-label") }}
+                <div style="position: relative;">
+                    <span style="position: absolute; left: 14px; top: 10px; color: var(--text-muted); font-weight: 500;">$</span>
+                    {{ form.amount(class="form-control", style="padding-left: 32px;", placeholder="Enter amount to pay") }}
+                </div>
+                {% if form.amount.errors %}
+                    {% for error in form.amount.errors %}
+                        <div class="error-text">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.method.label(class="form-label") }}
+                {{ form.method(class="form-control") }}
+                {% if form.method.errors %}
+                    {% for error in form.method.errors %}
+                        <div class="error-text">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div style="margin-top: 32px; display: flex; gap: 12px;">
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Payment</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
